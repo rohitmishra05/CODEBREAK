@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CODEBREAK // Classified Solo Operations</title>
+  <meta name="description" content="CODEBREAK is a solo encrypted-message challenge game. Intercept Caesar +1 transmissions and recover the original message before the mission expires.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Subtle CRT scanlines and technical grid backdrop -->
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <div class="ambient-scanlines" aria-hidden="true"></div>
+
+  <div class="terminal-shell">
+    <!-- Top Classified Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="brand-button" id="btn-brand-home" aria-label="CODEBREAK Home">
+          <!-- Custom minimal C + cipher notch geometric mark (no generic padlock) -->
+          <svg class="brand-mark" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="1" y="1" width="30" height="30" stroke="currentColor" stroke-opacity="0.24" stroke-width="1"/>
+            <!-- Outer C arc / bracket -->
+            <path d="M22 9.5V7H9V25H22V22.5" stroke="#E8ECE9" stroke-width="2.2" stroke-linecap="square"/>
+            <!-- Inner cipher shift indicator & terminal cursor -->
+            <path d="M16.5 12L13.5 16L16.5 20" stroke="#4ADE80" stroke-width="1.8" stroke-linecap="square"/>
+            <rect x="19" y="15" width="6" height="2" fill="#4ADE80"/>
+            <!-- Corner telemetry ticks -->
+            <rect x="1" y="1" width="3" height="3" fill="#4ADE80"/>
+          </svg>
+          <span class="brand-wordmark">CODEBREAK</span>
+        </button>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <span class="classification-badge">
+          <span class="status-dot" aria-hidden="true"></span>
+          CLASSIFIED // SOLO OPERATIONS
+        </span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="hud-chip" id="hud-operator-chip">
+          <span class="hud-label">OP</span>
+          <span class="hud-value" id="header-operator">UNASSIGNED</span>
+        </div>
+        <div class="hud-chip" id="hud-score-chip">
+          <span class="hud-label">SCORE</span>
+          <span class="hud-value accent-green" id="header-score">00 PTS</span>
+        </div>
+        <button type="button" class="icon-btn" id="btn-sound-toggle" aria-pressed="true" title="Toggle terminal audio">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2 6H5L9 3V13L5 10H2V6Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="miter"/>
+            <path id="sound-wave-1" d="M11.5 5.5C12.3 6.3 12.7 7.1 12.7 8C12.7 8.9 12.3 9.7 11.5 10.5" stroke="currentColor" stroke-width="1.4"/>
+            <path id="sound-wave-2" d="M13.5 3.8C14.7 5 15.3 6.4 15.3 8C15.3 9.6 14.7 11 13.5 12.2" stroke="currentColor" stroke-width="1.4"/>
+          </svg>
+          <span class="sound-label" id="sound-label">AUDIO: ON</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Operations Viewport -->
+    <main class="main-stage">
+      <!-- =========================================================
+           VIEW 1: LANDING / START SCREEN
+           ========================================================= -->
+      <section class="view view-landing is-active" id="view-landing" aria-label="Start Screen">
+        <div class="landing-grid">
+          <!-- Left Briefing Column -->
+          <div class="landing-briefing">
+            <div class="eyebrow-row">
+              <span class="marker-tag">[01] TERMINAL STANDBY</span>
+              <span class="coord-text">SEC-DIV // 51.5074° N // +1 SHIFT</span>
+            </div>
+
+            <h1 class="hero-title">CODEBREAK</h1>
+
+            <p class="hero-lead">Break the message before the mission expires.</p>
+
+            <p class="hero-body">
+              The command sends an encrypted transmission. Your job is to recover the original message before time runs out.
+            </p>
+
+            <div class="action-row">
+              <button type="button" class="btn btn-primary" id="btn-start-mission">
+                <span class="btn-prefix" aria-hidden="true">&gt;</span>
+                <span>START MISSION</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-how-to-play">
+                <span>HOW TO PLAY</span>
+              </button>
+            </div>
+
+            <!-- Technical Metadata Strip -->
+            <div class="spec-strip" role="list" aria-label="Mission Parameters">
+              <div class="spec-cell" role="listitem">
+                <span class="spec-label">CIPHER</span>
+                <span class="spec-value">CAESAR +1</span>
+              </div>
+              <div class="spec-cell" role="listitem">
+                <span class="spec-label">MODE</span>
+                <span class="spec-value">SOLO</span>
+              </div>
+              <div class="spec-cell" role="listitem">
+                <span class="spec-label">OPERATOR</span>
+                <span class="spec-value" id="landing-operator-status">UNASSIGNED</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Tactical Illustration Viewport -->
+          <div class="landing-visual">
+            <div class="viewport-frame">
+              <!-- Corner Reticles -->
+              <span class="reticle reticle-tl" aria-hidden="true"></span>
+              <span class="reticle reticle-tr" aria-hidden="true"></span>
+              <span class="reticle reticle-bl" aria-hidden="true"></span>
+              <span class="reticle reticle-br" aria-hidden="true"></span>
+
+              <div class="viewport-header">
+                <span class="vp-code">CAM-04 // WORKSTATION FEED</span>
+                <span class="vp-live"><span class="amber-dot" aria-hidden="true"></span>ENCRYPTED LINK</span>
+              </div>
+
+              <div class="viewport-media">
+                <img
+                  src="assets/operator-terminal.jpg"
+                  alt="Stylized tactical illustration of a solo intelligence operator at a dark cyber-operations command terminal"
+                  class="operator-illustration"
+                  id="operator-illustration"
+                >
+                <div class="viewport-scanline" aria-hidden="true"></div>
+              </div>
+
+              <div class="viewport-footer">
+                <span class="vp-mono">SIGNAL: A&rarr;B // Z&rarr;A</span>
+                <span class="vp-mono accent-cyan" id="landing-ticker">READY FOR INTERCEPT</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           VIEW 2: OPERATOR CODE NAME REGISTRATION
+           ========================================================= -->
+      <section class="view view-ident" id="view-ident" aria-label="Operator Identification" hidden>
+        <div class="panel-centered">
+          <div class="terminal-window">
+            <div class="terminal-bar">
+              <span class="terminal-title">[02] OPERATOR CLEARANCE</span>
+              <span class="terminal-meta">AUTH // FIELD_IDENT</span>
+            </div>
+
+            <div class="terminal-content">
+              <div class="boot-log" aria-live="polite">
+                <p class="log-line"><span class="log-tag">[SYS]</span> Establishing solo operations terminal...</p>
+                <p class="log-line"><span class="log-tag">[SYS]</span> Message pool loaded (10 classified directives).</p>
+                <p class="log-line"><span class="log-tag">[SYS]</span> Cipher protocol active: <span class="accent-cyan">CAESAR +1 SHIFT</span>.</p>
+              </div>
+
+              <form id="ident-form" class="ident-form" novalidate>
+                <label for="input-codename" class="field-label">
+                  ENTER YOUR CODE NAME
+                </label>
+                <div class="input-frame">
+                  <span class="prompt-glyph" aria-hidden="true">&gt;_</span>
+                  <input
+                    type="text"
+                    id="input-codename"
+                    name="codename"
+                    class="terminal-input"
+                    placeholder="e.g. FALCON_07"
+                    maxlength="49"
+                    autocomplete="off"
+                    spellcheck="false"
+                    required
+                  >
+                </div>
+                <p class="field-hint" id="ident-error" role="alert"></p>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" id="btn-confirm-ident">
+                    <span class="btn-prefix" aria-hidden="true">&gt;</span>
+                    <span>INITIATE TRANSMISSION</span>
+                  </button>
+                  <button type="button" class="btn btn-ghost" id="btn-ident-back">
+                    ABORT
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           VIEW 3: ACTIVE DECRYPTION MISSION
+           ========================================================= -->
+      <section class="view view-mission" id="view-mission" aria-label="Active Mission" hidden>
+        <div class="mission-container">
+          <!-- Mission Telemetry Strip -->
+          <div class="mission-hud">
+            <div class="hud-block">
+              <span class="hud-k">TRANSMISSION</span>
+              <span class="hud-v" id="mission-tx-id">TX-01</span>
+            </div>
+            <div class="hud-block">
+              <span class="hud-k">OPERATOR</span>
+              <span class="hud-v" id="mission-operator">—</span>
+            </div>
+            <div class="hud-block">
+              <span class="hud-k">SESSION SCORE</span>
+              <span class="hud-v accent-green" id="mission-score">00 PTS</span>
+            </div>
+            <div class="hud-block hud-timer-block" id="timer-block">
+              <span class="hud-k">MISSION EXPIRES IN</span>
+              <span class="hud-v timer-value" id="mission-timer">01:00</span>
+            </div>
+          </div>
+
+          <!-- Timer Progress Hairline -->
+          <div class="timer-track" aria-hidden="true">
+            <div class="timer-fill" id="timer-fill"></div>
+          </div>
+
+          <!-- Field Welcome / Status Line -->
+          <div class="field-status-bar">
+            <span class="status-text" id="mission-welcome-line">Welcome to the field!</span>
+            <button type="button" class="text-action-btn" id="btn-toggle-cipher-ref" aria-expanded="false">
+              [ + ] CIPHER REFERENCE TABLE
+            </button>
+          </div>
+
+          <!-- Collapsible Caesar +1 Reference Strip -->
+          <div class="cipher-ref-drawer" id="cipher-ref-drawer" hidden>
+            <div class="cipher-ref-head">
+              <span>DECRYPTION KEY: SHIFT EACH LETTER BACK BY -1 (ENCRYPTED &rarr; ORIGINAL)</span>
+              <span class="accent-cyan">SPACES UNCHANGED</span>
+            </div>
+            <div class="cipher-ref-grid" id="cipher-ref-grid"></div>
+          </div>
+
+          <!-- Intercepted Encrypted Message Box -->
+          <div class="intercept-panel">
+            <div class="intercept-header">
+              <span class="intercept-title">ENCRYPTED MESSAGE</span>
+              <span class="intercept-meta" id="intercept-length">00 CHARS</span>
+            </div>
+
+            <!-- Character Matrix Readout -->
+            <div class="cipher-matrix" id="cipher-matrix" aria-live="polite" aria-label="Encrypted message characters"></div>
+
+            <!-- Raw Copyable Line -->
+            <div class="raw-cipher-bar">
+              <span class="raw-label">RAW STREAM:</span>
+              <code class="raw-code" id="raw-encrypted-text"></code>
+            </div>
+          </div>
+
+          <!-- Player Decryption Input Form -->
+          <form id="decrypt-form" class="decrypt-form" novalidate>
+            <div class="decrypt-label-row">
+              <label for="input-decrypted" class="field-label">ENTER THE DECRYPTED MESSAGE</label>
+              <span class="char-counter" id="decrypt-char-counter">0 / 0 CHARS</span>
+            </div>
+
+            <div class="input-frame input-frame-lg">
+              <span class="prompt-glyph" aria-hidden="true">&gt;_</span>
+              <input
+                type="text"
+                id="input-decrypted"
+                name="decrypted"
+                class="terminal-input terminal-input-lg"
+                placeholder="Type exact plaintext message..."
+                maxlength="99"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              >
+            </div>
+
+            <div class="decrypt-footer">
+              <span class="case-notice">EXACT MATCH REQUIRED (CASE-SENSITIVE) // +10 POINTS ON SUCCESS</span>
+              <div class="decrypt-actions">
+                <button type="submit" class="btn btn-primary" id="btn-submit-decryption">
+                  <span class="btn-prefix" aria-hidden="true">&gt;</span>
+                  <span>SUBMIT DECRYPTION</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           VIEW 4: MISSION RESULT
+           ========================================================= -->
+      <section class="view view-result" id="view-result" aria-label="Mission Result" hidden>
+        <div class="result-container">
+          <div class="result-banner" id="result-banner">
+            <div class="result-status-row">
+              <span class="result-badge" id="result-badge">VERIFICATION COMPLETE</span>
+              <span class="result-tx" id="result-tx-id">TX-01</span>
+            </div>
+            <h2 class="result-heading" id="result-heading">DECRYPTION SUCCESSFUL!</h2>
+            <p class="result-sub" id="result-sub">Transmission authenticated and archived.</p>
+          </div>
+
+          <!-- Score & Answer Grid -->
+          <div class="result-metrics">
+            <div class="metric-cell">
+              <span class="metric-label">ROUND AWARD</span>
+              <span class="metric-value" id="result-points">+10 POINTS</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">TOTAL SCORE</span>
+              <span class="metric-value" id="result-total-score">10 PTS</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">TIME USED</span>
+              <span class="metric-value" id="result-time-used">00:12</span>
+            </div>
+          </div>
+
+          <!-- Decryption Audit Breakdown -->
+          <div class="audit-panel">
+            <div class="audit-row">
+              <span class="audit-key">ENCRYPTED</span>
+              <code class="audit-val mono-dim" id="audit-encrypted">—</code>
+            </div>
+            <div class="audit-row">
+              <span class="audit-key">YOUR INPUT</span>
+              <code class="audit-val" id="audit-user-input">—</code>
+            </div>
+            <div class="audit-row">
+              <span class="audit-key">ORIGINAL CODE</span>
+              <code class="audit-val accent-green" id="audit-original">—</code>
+            </div>
+
+            <!-- Character-by-character diff grid -->
+            <div class="audit-diff-wrap" id="audit-diff-wrap">
+              <span class="audit-diff-title">CHARACTER ALIGNMENT AUDIT</span>
+              <div class="audit-diff-grid" id="audit-diff-grid"></div>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button type="button" class="btn btn-primary" id="btn-next-mission">
+              <span class="btn-prefix" aria-hidden="true">&gt;</span>
+              <span>NEXT TRANSMISSION</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-change-operator">
+              CHANGE OPERATOR
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-return-home">
+              RETURN TO TERMINAL
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Technical Footer -->
+    <footer class="bottombar">
+      <div class="bottom-left">
+        <span>PROTOCOL: CAESAR +1</span>
+        <span class="sep" aria-hidden="true">//</span>
+        <span>POOL: 10 DIRECTIVES</span>
+      </div>
+      <div class="bottom-right">
+        <button type="button" class="footer-link-btn" id="btn-open-howto-footer">HOW TO PLAY</button>
+        <span class="sep" aria-hidden="true">//</span>
+        <button type="button" class="footer-link-btn" id="btn-open-ref">C REFERENCE SPEC</button>
+      </div>
+      <div class="bottom-colophon">
+        <p class="colophon-line">Built with curiosity and logic and a little bit of madness by an orthodox developer.</p>
+        <p class="colophon-line">For reviews: <a href="mailto:rm4178186@gmail.com" class="colophon-link">rm4178186@gmail.com</a></p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       MODAL: HOW TO PLAY BRIEFING
+       ========================================================= -->
+  <div class="modal-backdrop" id="modal-howto" role="dialog" aria-modal="true" aria-labelledby="howto-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <span class="modal-eyebrow">FIELD MANUAL // BRIEFING</span>
+        <h2 class="modal-title" id="howto-title">HOW TO PLAY CODEBREAK</h2>
+        <button type="button" class="modal-close" data-close-modal="modal-howto" aria-label="Close briefing">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="briefing-steps">
+          <div class="b-step">
+            <span class="b-num">01</span>
+            <div>
+              <h3>IDENTIFY &amp; INTERCEPT</h3>
+              <p>Enter your operator code name. Command selects a classified message from the 10-directive pool and transmits it encrypted.</p>
+            </div>
+          </div>
+          <div class="b-step">
+            <span class="b-num">02</span>
+            <div>
+              <h3>REVERSE THE CAESAR +1 SHIFT</h3>
+              <p>Every alphabetic character is shifted forward by 1 (<code>A&rarr;B</code>, <code>Z&rarr;A</code>, <code>a&rarr;b</code>, <code>z&rarr;a</code>). Spaces and symbols remain unchanged. Shift each letter <strong>backward by 1</strong> to recover the plaintext.</p>
+            </div>
+          </div>
+          <div class="b-step">
+            <span class="b-num">03</span>
+            <div>
+              <h3>TRANSMIT BEFORE EXPIRY</h3>
+              <p>Submit the exact original message (case-sensitive) before the 60-second timer expires. Exact matches award <strong>+10 POINTS</strong>; mismatches or timeouts score <strong>0</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Mini Cipher Tester -->
+        <div class="mini-tester">
+          <div class="mini-tester-head">
+            <span>INTERACTIVE SHIFT INSPECTOR (HOVER OR CLICK LETTER)</span>
+            <span class="accent-cyan" id="inspector-readout">ENCRYPTED 'B' &rarr; ORIGINAL 'A'</span>
+          </div>
+          <div class="alphabet-strip" id="howto-alphabet-strip"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btn-howto-start">
+          <span class="btn-prefix" aria-hidden="true">&gt;</span>
+          <span>START MISSION</span>
+        </button>
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-howto">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: REFERENCE C IMPLEMENTATION SPEC
+       ========================================================= -->
+  <div class="modal-backdrop" id="modal-ref" role="dialog" aria-modal="true" aria-labelledby="ref-title" hidden>
+    <div class="modal-dialog modal-dialog-wide">
+      <div class="modal-header">
+        <span class="modal-eyebrow">ARCHITECTURE // REFERENCE</span>
+        <h2 class="modal-title" id="ref-title">ORIGINAL C IMPLEMENTATION (backend.c)</h2>
+        <button type="button" class="modal-close" data-close-modal="modal-ref" aria-label="Close reference">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="ref-intro">
+          This web terminal mirrors the exact message database, Caesar +1 pointer shift logic, and strict <code>strcmp</code> verification of the original C program in <code>backend.c</code>.
+        </p>
+        <pre class="code-spec"><code>// Cipher shift rule from backend.c
+if (*ptr1 &gt;= 'A' &amp;&amp; *ptr1 &lt;= 'Y')      *ptr2 = *ptr1 + 1;
+else if (*ptr1 == 'Z')                *ptr2 = 'A';
+else if (*ptr1 &gt;= 'a' &amp;&amp; *ptr1 &lt;= 'y') *ptr2 = *ptr1 + 1;
+else if (*ptr1 == 'z')                *ptr2 = 'a';
+else                                  *ptr2 = *ptr1;
+
+// Exact verification &amp; scoring
+if (strcmp(decrypted_code, original_code) == 0) -&gt; +10 POINTS
+else                                            -&gt; Score: 0</code></pre>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-ref">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js" defer></script>
+</body>
+</html>

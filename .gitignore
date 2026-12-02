@@ -1,0 +1,10 @@
+# Compiled C binaries
+*.exe
+*.out
+*.o
+
+# Editor / OS metadata
+.vscode/
+.DS_Store
+Thumbs.db
+
