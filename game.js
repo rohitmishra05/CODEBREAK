@@ -39,6 +39,8 @@
     missionActive: false,
     soundEnabled: true,
     audioCtx: null,
+    scrambleIntervals: [],
+    lastFocusedElement: null,
   };
 
   // --------------------------------------------------------------------------
@@ -86,6 +88,7 @@
     decryptForm: document.getElementById("decrypt-form"),
     inputDecrypted: document.getElementById("input-decrypted"),
     decryptCharCounter: document.getElementById("decrypt-char-counter"),
+    btnMissionAbort: document.getElementById("btn-mission-abort"),
 
     // Result view
     resultBanner: document.getElementById("result-banner"),
@@ -101,6 +104,7 @@
     auditOriginal: document.getElementById("audit-original"),
     auditDiffWrap: document.getElementById("audit-diff-wrap"),
     auditDiffGrid: document.getElementById("audit-diff-grid"),
+    auditDiffDetail: document.getElementById("audit-diff-detail"),
     btnNextMission: document.getElementById("btn-next-mission"),
     btnChangeOperator: document.getElementById("btn-change-operator"),
     btnReturnHome: document.getElementById("btn-return-home"),
@@ -295,7 +299,13 @@
   // --------------------------------------------------------------------------
   // Encrypted Character Matrix Render (with brief lock-in effect)
   // --------------------------------------------------------------------------
+  function clearScrambleIntervals() {
+    state.scrambleIntervals.forEach((id) => clearInterval(id));
+    state.scrambleIntervals = [];
+  }
+
   function renderCipherMatrix(encryptedStr) {
+    clearScrambleIntervals();
     els.cipherMatrix.innerHTML = "";
     els.rawEncryptedText.textContent = encryptedStr;
     els.interceptLength.textContent = `${String(encryptedStr.length).padStart(2, "0")} CHARS`;
@@ -338,6 +348,7 @@
           item.charSpan.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
         }
       }, 35);
+      state.scrambleIntervals.push(iv);
     });
   }
 
@@ -438,18 +449,38 @@
 
   function renderAuditDiff(userAnswer, original, timedOut) {
     els.auditDiffGrid.innerHTML = "";
+    els.auditDiffDetail.textContent = "";
     const maxLen = Math.max(original.length, timedOut ? 0 : userAnswer.length);
+
+    const showCellDetail = (btn, pos, exp, got, matched) => {
+      const expDisplay = exp === " " ? "[SPACE]" : (exp || "[NONE]");
+      const gotDisplay = got === " " ? "[SPACE]" : (got || "[NONE]");
+      els.auditDiffDetail.textContent = `POS ${String(pos).padStart(2, "0")} // EXPECTED '${expDisplay}' · GOT '${gotDisplay}' · ${matched ? "MATCH" : "MISMATCH"}`;
+      els.auditDiffGrid.querySelectorAll(".diff-cell").forEach((c) => c.classList.remove("is-selected"));
+      btn.classList.add("is-selected");
+    };
 
     for (let i = 0; i < maxLen; i++) {
       const expectedChar = original[i] ?? "";
       const gotChar = timedOut ? "" : (userAnswer[i] ?? "");
       const matched = !timedOut && expectedChar === gotChar && expectedChar !== "";
 
-      const cell = document.createElement("div");
+      const cell = document.createElement("button");
+      cell.type = "button";
       cell.className = `diff-cell ${matched ? "is-match" : "is-mismatch"}`;
       const shown = gotChar === " " ? "␣" : gotChar || "·";
       cell.textContent = shown;
-      cell.title = `Pos ${i + 1}: expected '${expectedChar || "none"}', got '${gotChar || "none"}'`;
+      const label = `Position ${i + 1}: expected ${expectedChar === " " ? "space" : (expectedChar || "none")}, got ${gotChar === " " ? "space" : (gotChar || "none")}`;
+      cell.setAttribute("aria-label", label);
+      cell.title = label;
+
+      cell.addEventListener("mouseenter", () => showCellDetail(cell, i + 1, expectedChar, gotChar, matched));
+      cell.addEventListener("focus", () => showCellDetail(cell, i + 1, expectedChar, gotChar, matched));
+      cell.addEventListener("click", () => {
+        playClick();
+        showCellDetail(cell, i + 1, expectedChar, gotChar, matched);
+      });
+
       els.auditDiffGrid.appendChild(cell);
     }
   }
@@ -488,6 +519,7 @@
       };
 
       btn.addEventListener("mouseenter", updateInspector);
+      btn.addEventListener("focus", updateInspector);
       btn.addEventListener("click", () => {
         playClick();
         updateInspector();
@@ -502,14 +534,23 @@
   // --------------------------------------------------------------------------
   function openModal(modalEl) {
     if (!modalEl) return;
+    state.lastFocusedElement = document.activeElement;
     modalEl.hidden = false;
+    document.body.style.overflow = "hidden";
     const closeBtn = modalEl.querySelector(".modal-close");
     if (closeBtn) closeBtn.focus();
   }
 
   function closeModal(modalEl) {
-    if (!modalEl) return;
+    if (!modalEl || modalEl.hidden) return;
     modalEl.hidden = true;
+    if (els.modalHowto.hidden && els.modalRef.hidden) {
+      document.body.style.overflow = "";
+    }
+    if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === "function") {
+      state.lastFocusedElement.focus();
+      state.lastFocusedElement = null;
+    }
   }
 
   function closeAllModals() {
@@ -609,6 +650,14 @@
       e.preventDefault();
       if (!state.missionActive) return;
       completeMission(els.inputDecrypted.value, false);
+    });
+
+    els.btnMissionAbort.addEventListener("click", () => {
+      playClick();
+      stopTimer();
+      clearScrambleIntervals();
+      state.missionActive = false;
+      switchView("landing");
     });
 
     // Result Screen Actions

@@ -228,7 +228,7 @@
           <!-- Field Welcome / Status Line -->
           <div class="field-status-bar">
             <span class="status-text" id="mission-welcome-line">Welcome to the field!</span>
-            <button type="button" class="text-action-btn" id="btn-toggle-cipher-ref" aria-expanded="false">
+            <button type="button" class="text-action-btn" id="btn-toggle-cipher-ref" aria-expanded="false" aria-controls="cipher-ref-drawer">
               [ + ] CIPHER REFERENCE TABLE
             </button>
           </div>
@@ -288,6 +288,9 @@
                   <span class="btn-prefix" aria-hidden="true">&gt;</span>
                   <span>SUBMIT DECRYPTION</span>
                 </button>
+                <button type="button" class="btn btn-ghost" id="btn-mission-abort">
+                  ABORT
+                </button>
               </div>
             </div>
           </form>
@@ -341,8 +344,9 @@
 
             <!-- Character-by-character diff grid -->
             <div class="audit-diff-wrap" id="audit-diff-wrap">
-              <span class="audit-diff-title">CHARACTER ALIGNMENT AUDIT</span>
+              <span class="audit-diff-title">CHARACTER ALIGNMENT AUDIT (TAP OR HOVER CELL TO INSPECT)</span>
               <div class="audit-diff-grid" id="audit-diff-grid"></div>
+              <p class="audit-diff-detail" id="audit-diff-detail" aria-live="polite"></p>
             </div>
           </div>
 
@@ -420,7 +424,7 @@
         <!-- Interactive Mini Cipher Tester -->
         <div class="mini-tester">
           <div class="mini-tester-head">
-            <span>INTERACTIVE SHIFT INSPECTOR (HOVER OR CLICK LETTER)</span>
+            <span>INTERACTIVE SHIFT INSPECTOR (TAP OR HOVER LETTER)</span>
             <span class="accent-cyan" id="inspector-readout">ENCRYPTED 'B' &rarr; ORIGINAL 'A'</span>
           </div>
           <div class="alphabet-strip" id="howto-alphabet-strip"></div>
